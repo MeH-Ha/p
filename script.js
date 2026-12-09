@@ -35,14 +35,14 @@ $(document).ready(function(){
 
     // typing text animation script
     var typed = new Typed(".typing", {
-        strings: ["Biodiversity Conservation","Biodiversity Governance","Climate Action","Climate Adaptation","Climate Justice","Conservation Governance","Data Analysis","Ecosystem Services","Environmental Data Science","Environmental Governance","Environmental Justice","Environmental Management","GIS & Remote Sensing","Interdisciplinary Research","Land-Use Change","Natural Resource Rights","Nature-Based Solutions","Open to Internships","Open to PhD Opportunities","Participatory Research","Policy Analysis","Power BI","Research","SDGs","Scientific Writing","Socio-Ecological Systems","Spatial Analysis","Stakeholder Engagement","Sustainable Rural Development"],
+        strings: ["Biodiversity Conservation","Biodiversity Governance","Climate Action","Climate Adaptation","Climate Justice","Co-design","Conservation Governance","Data Analysis","Ecosystem Services","Energy Justice","Environmental Data Science","Environmental Governance","Environmental Justice","Environmental Management","Ethnography","GIS & Remote Sensing","Interdisciplinary Research","Just Energy Transition","Land-Use Change","Natural Resource Rights","Nature-Based Solutions","Open to Internships","Open to PhD Opportunities","Participatory Research","Policy Analysis","Power BI","Research","Scientific Writing","SDGs","Socio-Ecological Systems","Spatial Analysis","Stakeholder Engagement","Sustainable Rural Development"],
         typeSpeed: 100,
         backSpeed: 60,
         loop: true
     });
 
     var typed = new Typed(".typing-2", {
-        strings: ["Biodiversity Conservation","Biodiversity Governance","Climate Action","Climate Adaptation","Climate Justice","Conservation Governance","Data Analysis","Ecosystem Services","Environmental Data Science","Environmental Governance","Environmental Justice","Environmental Management","GIS & Remote Sensing","Interdisciplinary Research","Land-Use Change","Natural Resource Rights","Nature-Based Solutions","Open to Internships","Open to PhD Opportunities","Participatory Research","Policy Analysis","Power BI","Research","SDGs","Scientific Writing","Socio-Ecological Systems","Spatial Analysis","Stakeholder Engagement","Sustainable Rural Development"],
+        strings: ["Biodiversity Conservation","Biodiversity Governance","Climate Action","Climate Adaptation","Climate Justice","Co-design","Conservation Governance","Data Analysis","Ecosystem Services","Energy Justice","Environmental Data Science","Environmental Governance","Environmental Justice","Environmental Management","Ethnography","GIS & Remote Sensing","Interdisciplinary Research","Just Energy Transition","Land-Use Change","Natural Resource Rights","Nature-Based Solutions","Open to Internships","Open to PhD Opportunities","Participatory Research","Policy Analysis","Power BI","Research","Scientific Writing","SDGs","Socio-Ecological Systems","Spatial Analysis","Stakeholder Engagement","Sustainable Rural Development"],
         typeSpeed: 100,
         backSpeed: 60,
         loop: true
@@ -226,7 +226,7 @@ var GOATCOUNTER_CODE = "";
         ticking = false;
         var y = window.scrollY, p = Math.min(1, Math.max(0, y / maxS));
         box.style.setProperty("--p", (p * 100) + "%");
-        pct.textContent = Math.round(p * 100) + "%";
+        if (pct) pct.textContent = Math.round(p * 100) + "%";
         var cur = 0, probe = y + window.innerHeight * 0.35;
         for (var i = 0; i < items.length; i++) { if (items[i].top <= probe) cur = i; }
         if (cur !== activeIdx) { items.forEach(function (it, k) { it.li.classList.toggle("active", k === cur); }); activeIdx = cur; }
@@ -409,7 +409,11 @@ var LINK_SCREENSHOTS = true;
 (function () {
     var tls = [].slice.call(document.querySelectorAll(".timeline"));
     if (!tls.length) return;
-    tls.forEach(function (tl) { tl.insertAdjacentHTML("beforeend", '<span class="tl-tag top">Latest</span><span class="tl-tag bottom">Earliest</span>'); });
+    tls.forEach(function (tl) {
+        var pills = tl.querySelectorAll(".tl-date"); if (!pills.length) return;
+        pills[0].insertAdjacentHTML("beforeend", '<span class="tl-badge">Latest</span>');
+        pills[pills.length - 1].insertAdjacentHTML("beforeend", '<span class="tl-badge">Earliest</span>');
+    });
     var timer, ticking = false;
     function layout() {
         tls.forEach(function (tl) {
@@ -425,9 +429,6 @@ var LINK_SCREENSHOTS = true;
             var fy = items[0].offsetTop + 16, ly = items[items.length - 1].offsetTop + 16;
             tl._fy = fy; tl._len = Math.max(1, ly - fy);
             tl.style.setProperty("--tl-first", fy + "px"); tl.style.setProperty("--tl-len", tl._len + "px");
-            var t1 = tl.querySelector(".tl-tag.top"), t2 = tl.querySelector(".tl-tag.bottom");
-            if (t1) t1.style.top = (fy - 42) + "px";
-            if (t2) t2.style.top = (ly + 24) + "px";
         });
         update();
     }
@@ -451,4 +452,32 @@ var LINK_SCREENSHOTS = true;
     window.addEventListener("load", function () { layout(); setTimeout(layout, 1500); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
     layout();
+})();
+
+/* ---- 11. Animated cursor: a dot that follows the mouse and a ring that glides after it and grows over things you can click ---- */
+(function () {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var dot = document.createElement("div"), ring = document.createElement("div");
+    dot.className = "cursor-dot"; ring.className = "cursor-ring";
+    document.body.appendChild(ring); document.body.appendChild(dot);
+    document.documentElement.classList.add("has-cursor");
+    var x = -100, y = -100, rx = -100, ry = -100, shown = false;
+    var CLICKABLE = "a, button, summary, label, select, [tabindex], .card, .publication, .st-track, .st-btn, .scroll-up-btn, .tl-item";
+    window.addEventListener("mousemove", function (e) {
+        x = e.clientX; y = e.clientY;
+        if (!shown) { shown = true; rx = x; ry = y; dot.classList.add("on"); ring.classList.add("on"); }
+        var t = e.target, field = t.closest && t.closest("input, textarea"), hot = t.closest && t.closest(CLICKABLE);
+        dot.classList.toggle("field", !!field); ring.classList.toggle("field", !!field);
+        ring.classList.toggle("hot", !!hot && !field); dot.classList.toggle("hot", !!hot && !field);
+    }, { passive: true });
+    document.addEventListener("mouseleave", function () { dot.classList.remove("on"); ring.classList.remove("on"); shown = false; });
+    window.addEventListener("mousedown", function () { ring.classList.add("down"); });
+    window.addEventListener("mouseup", function () { ring.classList.remove("down"); });
+    (function loop() {
+        rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
+        dot.style.transform = "translate3d(" + x + "px," + y + "px,0) translate(-50%,-50%)";
+        ring.style.transform = "translate3d(" + rx + "px," + ry + "px,0) translate(-50%,-50%)";
+        requestAnimationFrame(loop);
+    })();
 })();

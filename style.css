@@ -2175,3 +2175,30 @@ a.exp-org:hover{ color:#13B9FF; }
     .tl-item:first-of-type:nth-of-type(even)::before, .tl-item:last-of-type:nth-of-type(even)::before{ left:2px; right:auto; }
     .tl-tag{ left:0; transform:none; }
 }
+
+/* =====================================================================
+   Round 14: animated cursor
+   ===================================================================== */
+html.has-cursor, html.has-cursor *{ cursor:none !important; }
+html.has-cursor input, html.has-cursor textarea{ cursor:text !important; }
+.cursor-dot, .cursor-ring{ position:fixed; top:0; left:0; pointer-events:none; z-index:100000; border-radius:50%; opacity:0; will-change:transform; transition:opacity .25s ease, width .35s var(--spring), height .35s var(--spring), background .25s ease, border-color .25s ease; }
+.cursor-dot{ width:8px; height:8px; background:#13B9FF; box-shadow:0 0 0 2px #fff, 0 0 0 3px rgba(0,0,0,.28); }
+.cursor-ring{ width:38px; height:38px; border:2px solid rgba(255,255,255,.95); box-shadow:0 0 0 1px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.2); }
+.cursor-dot.on, .cursor-ring.on{ opacity:1; }
+.cursor-dot.field, .cursor-ring.field{ opacity:0; }
+.cursor-ring.hot{ width:64px; height:64px; background:rgba(19,185,255,.16); border-color:#13B9FF; }
+.cursor-dot.hot{ width:6px; height:6px; }
+.cursor-ring.down{ width:28px; height:28px; background:rgba(19,185,255,.32); }
+
+/* =====================================================================
+   Round 15: Latest / Earliest badges live inside the date pills (no overlap with cards)
+   ===================================================================== */
+.tl-tag{ display:none !important; }
+.tl-date{ white-space:nowrap; }
+.tl-badge{ margin-left:10px; padding:3px 9px; border-radius:10px; background:#4b5563; color:#fff; font-size:11px; letter-spacing:.4px; line-height:1.2; }
+.timeline{ padding-top:48px !important; padding-bottom:58px !important; }
+
+@media (max-width:768px){
+    .tl-date{ flex-wrap:wrap; height:auto; min-height:32px; padding:5px 12px; white-space:normal; row-gap:4px; }
+    .tl-badge{ margin-left:8px; }
+}
